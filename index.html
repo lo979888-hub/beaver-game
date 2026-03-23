@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BLACK PINK BEAVER</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            background: #000000cc;
+            backdrop-filter: blur(2px);
+            border-radius: 60px;
+            padding: 20px 15px 25px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.6), 0 0 0 1px #ff3b6f30, 0 0 0 4px #111;
+            border: 1px solid #ff3b6f;
+        }
+
+        .game-panel {
+            background: #000000;
+            border-radius: 48px;
+            padding: 20px 18px 25px;
+            box-shadow: inset 0 0 0 1px #ff3b6f30, 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 15px;
+            background: #0f0f0f;
+            padding: 10px 20px;
+            border-radius: 100px;
+            margin-bottom: 30px;
+            color: #ffb6c7;
+            text-shadow: 0 0 3px #ff3b6f;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.5), 0 0 0 1px #ff3b6f60;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .score-box, .record-box, .speed-box {
+            background: #030303;
+            padding: 6px 20px;
+            border-radius: 3rem;
+            font-size: 1.6rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            box-shadow: inset 0 1px 2px #ff3b6f20, 0 2px 5px black;
+            border: 1px solid #ff3b6f;
+        }
+
+        .score-box span, .record-box span, .speed-box span {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #ff90aa;
+        }
+
+        .score-box { color: #ff5c8a; }
+        .record-box { color: #ff79a1; }
+        .speed-box { color: #ff99b4; font-size: 1.3rem; }
+
+        .holes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            justify-items: center;
+            align-items: center;
+            margin: 15px 0 25px;
+            padding: 8px;
+        }
+
+        .hole {
+            width: 110px;
+            height: 110px;
+            background: radial-gradient(circle at 35% 35%, #1a1a1a, #000000);
+            border-radius: 50%;
+            box-shadow: inset 0 5px 8px rgba(0,0,0,0.8), 0 8px 12px rgba(0,0,0,0.6), 0 0 0 4px #2a2a2a, 0 0 0 6px #ff3b6f80;
+            cursor: pointer;
+            transition: all 0.05s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            text-shadow: 0 2px 4px black;
+            transform: scale(1);
+            background-color: #0b0b0b;
+            touch-action: manipulation;
+        }
+
+        .hole.active {
+            background: radial-gradient(circle at 35% 35%, #330f1a, #1f0b12);
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.6), 0 0 0 4px #2a2a2a, 0 0 0 8px #ff3b6f, 0 0 15px #ff3b6f;
+            transform: scale(0.98);
+        }
+
+        .hole:active {
+            transform: scale(0.92);
+        }
+
+        .btn-start {
+            display: block;
+            width: 75%;
+            margin: 10px auto 0;
+            background: #ff1e4d;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            font-family: inherit;
+            padding: 12px 20px;
+            border-radius: 60px;
+            color: #000000;
+            box-shadow: 0 6px 0 #8f0f2c;
+            cursor: pointer;
+            transition: 0.05s linear;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(145deg, #ff2f5e, #e6003a);
+            text-shadow: 0 1px 0 #ffb6c7;
+            touch-action: manipulation;
+        }
+
+        .btn-start:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #8f0f2c;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            background: #000000aa;
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 10px;
+            color: #ffb0c0;
+            font-size: 1rem;
+            border: 1px solid #ff3b6f;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 550px) {
+            .hole { width: 80px; height: 80px; font-size: 2.8rem; }
+            .holes-grid { gap: 12px; }
+            .stats { gap: 10px; }
+            .score-box, .record-box, .speed-box { padding: 3px 12px; font-size: 1.2rem; }
+            .btn-start { font-size: 1.3rem; padding: 8px 12px; }
+        }
+
+        @media (max-width: 380px) {
+            .hole { width: 70px; height: 70px; font-size: 2.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-panel">
+        <div class="stats">
+            <div class="score-box"><span>🦫 ОЧКИ</span> <span id="scoreValue">0</span></div>
+            <div class="record-box"><span>🏆 РЕКОРД</span> <span id="recordValue">0</span></div>
+            <div class="speed-box"><span>⚡ СКОРОСТЬ</span> <span id="speedValue">1.0</span></div>
+        </div>
+        <div class="holes-grid" id="holesGrid"></div>
+        <button class="btn-start" id="startBtn">▶ СТАРТ</button>
+        <div class="message" id="gameMessage">💀 НЕ ПРОПУСТИ БОБРА! Игра закончится, если хоть один скроется 💀</div>
+    </div>
+</div>
+
+<script>
+    // ------------------- КОНФИГ -------------------
+    const TOTAL_HOLES = 9;
+
+    let currentSpawnInterval = 1000;
+    let currentVisibleTime = 900;
+
+    const MIN_SPAWN_INTERVAL = 200;
+    const MIN_VISIBLE_TIME = 270;
+    const SPEED_STEP_SCORE = 5;
+
+    let score = 0;
+    let record = 0;
+    let gameActive = false;
+    let spawnIntervalId = null;
+
+    let activeMoles = new Array(TOTAL_HOLES).fill(false);
+    let moleTimeouts = new Array(TOTAL_HOLES).fill(null);
+    let holesElements = [];
+
+    const scoreSpan = document.getElementById('scoreValue');
+    const recordSpan = document.getElementById('recordValue');
+    const speedSpan = document.getElementById('speedValue');
+    const startBtn = document.getElementById('startBtn');
+    const gameMessage = document.getElementById('gameMessage');
+    const holesGrid = document.getElementById('holesGrid');
+
+    function updateScoreUI() {
+        scoreSpan.textContent = score;
+        if (score > record) {
+            record = score;
+            recordSpan.textContent = record;
+            if (gameActive) {
+                gameMessage.textContent = `🎀 НОВЫЙ РЕКОРД! ${record} очков! 🎀`;
+                setTimeout(() => {
+                    if (gameActive) gameMessage.textContent = '⚡ СКОРОСТЬ РАСТЁТ! НЕ ЗЕВАЙ! ⚡';
+                }, 1800);
+            }
+        }
+    }
+
+    function updateDifficulty() {
+        let steps = Math.floor(score / SPEED_STEP_SCORE);
+        let maxSteps = 30;
+        let stepFactor = Math.min(steps, maxSteps);
+        let t = stepFactor / maxSteps;
+        
+        let newSpawn = Math.round(1000 - (1000 - MIN_SPAWN_INTERVAL) * t);
+        let newVisible = Math.round(900 - (900 - MIN_VISIBLE_TIME) * t);
+        
+        newSpawn = Math.max(MIN_SPAWN_INTERVAL, Math.min(1000, newSpawn));
+        newVisible = Math.max(MIN_VISIBLE_TIME, Math.min(900, newVisible));
+        
+        if (newSpawn !== currentSpawnInterval || newVisible !== currentVisibleTime) {
+            currentSpawnInterval = newSpawn;
+            currentVisibleTime = newVisible;
+            let speedMultiplier = (1000 / currentSpawnInterval).toFixed(1);
+            speedSpan.textContent = speedMultiplier + "x";
+            
+            if (gameActive) restartSpawnInterval();
+        }
+    }
+
+    function restartSpawnInterval() {
+        if (spawnIntervalId) clearInterval(spawnIntervalId);
+        if (gameActive) {
+            spawnIntervalId = setInterval(() => {
+                if (gameActive) showRandomMole();
+            }, currentSpawnInterval);
+        }
+    }
+
+    function showRandomMole() {
+        if (!gameActive) return;
+        
+        let freeHoles = [];
+        for (let i = 0; i < TOTAL_HOLES; i++) {
+            if (!activeMoles[i]) freeHoles.push(i);
+        }
+        if (freeHoles.length === 0) return;
+        
+        const randomIndex = freeHoles[Math.floor(Math.random() * freeHoles.length)];
+        if (activeMoles[randomIndex]) return;
+        
+        activeMoles[randomIndex] = true;
+        updateHoleVisual(randomIndex);
+        
+        const timeoutId = setTimeout(() => {
+            if (gameActive && activeMoles[randomIndex]) {
+                gameOver("ПРОПУСК! Бобёр скрылся...");
+            }
+        }, currentVisibleTime);
+        
+        moleTimeouts[randomIndex] = timeoutId;
+    }
+
+    function hideMoleFromClick(index) {
+        if (activeMoles[index]) {
+            if (moleTimeouts[index]) {
+                clearTimeout(moleTimeouts[index]);
+                moleTimeouts[index] = null;
+            }
+            activeMoles[index] = false;
+            updateHoleVisual(index);
+        }
+    }
+
+    function clearAllMoles() {
+        for (let i = 0; i < TOTAL_HOLES; i++) {
+            if (moleTimeouts[i]) clearTimeout(moleTimeouts[i]);
+            activeMoles[i] = false;
+            updateHoleVisual(i);
+        }
+    }
+
+    function updateHoleVisual(index) {
+        const hole = holesElements[index];
+        if (!hole) return;
+        if (activeMoles[index]) {
+            hole.textContent = '🦫';
+            hole.classList.add('active');
+        } else {
+            hole.textContent = '🕳️';
+            hole.classList.remove('active');
+        }
+    }
+
+    function onHoleClick(index) {
+        if (!gameActive) return;
+        
+        if (activeMoles[index]) {
+            score++;
+            updateScoreUI();
+            
+            const holeDiv = holesElements[index];
+            holeDiv.style.transform = 'scale(0.88)';
+            setTimeout(() => { if (holeDiv) holeDiv.style.transform = ''; }, 90);
+            
+            hideMoleFromClick(index);
+            updateDifficulty();
+            
+            gameMessage.textContent = '🎯 +1! СКОРОСТЬ РАСТЁТ!';
+            setTimeout(() => {
+                if (gameActive) gameMessage.textContent = '⚡ НЕ ЗЕВАЙ! ОДНА ОШИБКА = КОНЕЦ ⚡';
+            }, 700);
+        } else {
+            gameMessage.textContent = '🖤 МИМО! ЖДИ БОБРА...';
+            setTimeout(() => {
+                if (gameActive) gameMessage.textContent = '⚡ НЕ ЗЕВАЙ! ОДНА ОШИБКА = КОНЕЦ ⚡';
+            }, 500);
+        }
+    }
+
+    function gameOver(reason) {
+        if (!gameActive) return;
+        gameActive = false;
+        if (spawnIntervalId) clearInterval(spawnIntervalId);
+        clearAllMoles();
+        gameMessage.innerHTML = `💀 ${reason} 💀<br>Твой счёт: ${score}. Нажми СТАРТ, чтобы попробовать снова!`;
+        startBtn.textContent = '▶ СТАРТ';
+    }
+
+    function startNewGame() {
+        if (gameActive) {
+            if (spawnIntervalId) clearInterval(spawnIntervalId);
+            gameActive = false;
+            clearAllMoles();
+        }
+        
+        score = 0;
+        currentSpawnInterval = 1000;
+        currentVisibleTime = 900;
+        speedSpan.textContent = "1.0";
+        updateScoreUI();
+        
+        for (let i = 0; i < TOTAL_HOLES; i++) {
+            if (moleTimeouts[i]) clearTimeout(moleTimeouts[i]);
+            activeMoles[i] = false;
+            updateHoleVisual(i);
+        }
+        
+        gameActive = true;
+        restartSpawnInterval();
+        
+        setTimeout(() => {
+            if (gameActive) showRandomMole();
+        }, 200);
+        
+        gameMessage.innerHTML = '🔥 ИГРА НАЧАЛАСЬ! НЕ ПРОПУСТИ НИ ОДНОГО БОБРА! 🔥';
+        startBtn.textContent = '🔴 СТОП';
+    }
+
+    function stopGame() {
+        if (!gameActive) return;
+        gameActive = false;
+        if (spawnIntervalId) clearInterval(spawnIntervalId);
+        clearAllMoles();
+        gameMessage.innerHTML = `⛔ Игра остановлена. Твой счёт: ${score}. Жми СТАРТ для новой попытки.`;
+        startBtn.textContent = '▶ СТАРТ';
+    }
+
+    function onStartClick() {
+        if (gameActive) stopGame();
+        else startNewGame();
+    }
+
+    function buildHoles() {
+        holesGrid.innerHTML = '';
+        holesElements = [];
+        for (let i = 0; i < TOTAL_HOLES; i++) {
+            const hole = document.createElement('div');
+            hole.classList.add('hole');
+            hole.setAttribute('data-index', i);
+            hole.textContent = '🕳️';
+            hole.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                onHoleClick(i);
+            });
+            hole.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                onHoleClick(i);
+            });
+            holesGrid.appendChild(hole);
+            holesElements.push(hole);
+        }
+    }
+
+    function init() {
+        buildHoles();
+        // Убираем touchstart для кнопки, оставляем только click – это надёжнее
+        startBtn.addEventListener('click', onStartClick);
+        gameActive = false;
+        score = 0;
+        record = 0;
+        updateScoreUI();
+        speedSpan.textContent = "1.0";
+        gameMessage.innerHTML = '💀 НЕ ПРОПУСТИ БОБРА! Игра закончится, если хоть один скроется 💀';
+    }
+
+    init();
+</script>
+</body>
+</html>
